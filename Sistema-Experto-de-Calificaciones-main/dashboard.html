@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sistema de Calificación</title>
+  <link rel="stylesheet" href="dash.css" />
+</head>
+<body>
+  <!-- Página principal -->
+  <div id="pagina-principal" class="dashboard-container">
+    <h1>INICIO</h1>
+    <p>Selecciona la materia, unidad y tarea a evaluar</p>
+    <button onclick="mostrarMaterias()" class="boton">Materias</button>
+
+    <div id="materias" class="seccion oculto">
+      <h2>Selecciona una materia:</h2>
+      <ul>
+        <li><button onclick="mostrarUnidades('Fundamentos de programación')" class="boton">Fundamentos de programación</button></li>
+        <li><button onclick="mostrarUnidades('Programación 2')" class="boton">Programación 2</button></li>
+      </ul>
+    </div>
+
+    <div id="unidades" class="seccion oculto">
+      <button onclick="mostrarMaterias()" class="boton regresar">← Regresar</button>
+      <h2 id="titulo-unidades"></h2>
+      <ul id="lista-unidades"></ul>
+    </div>
+
+    <div id="tareas" class="seccion oculto">
+      <button onclick="mostrarUnidades(materiaActual)" class="boton regresar">← Regresar</button>
+      <h2 id="titulo-tareas"></h2>
+      <ul id="lista-tareas"></ul>
+    </div>
+  </div>
+
+  <!-- Página para cargar alumnos -->
+  <div id="pagina-cargar-alumnos" class="dashboard-container oculto">
+    <h1 id="titulo-tarea-actual"></h1>
+    <div class="seccion">
+      <h3>Cargar lista de alumnos</h3>
+      <input type="file" id="archivo-alumnos" accept=".txt" class="input-archivo">
+      <button onclick="cargarAlumnos()" class="boton">Comenzar Evaluación</button>
+    </div>
+  </div>
+
+  <!-- Página de evaluación -->
+  <div id="pagina-evaluacion" class="dashboard-container oculto">
+    <h2 id="nombre-alumno"></h2>
+    <h3 id="detalle-tarea"></h3>
+    
+    <div class="rubrica-container">
+      <table class="rubrica">
+        <thead>
+          <tr>
+            <th>Elemento a evaluar</th>
+            <th>Cumple</th>
+          </tr>
+        </thead>
+        <tbody id="criterios-rubrica">
+          <!-- Se llena dinámicamente -->
+        </tbody>
+      </table>
+      
+      <div class="resultado-evaluacion">
+        <h3>Calificación: <span id="porcentaje-calificacion">0%</span></h3>
+      </div>
+      
+      <button onclick="calificarAlumno()" class="boton">Calificar y Siguiente</button>
+    </div>
+  </div>
+
+  <!-- Página de resultados finales -->
+  <div id="pagina-resultados" class="dashboard-container oculto">
+    <h1>Resultados Finales</h1>
+    <div class="seccion">
+      <h3 id="resumen-tarea"></h3>
+      <table class="resultados">
+        <thead>
+          <tr>
+            <th>Alumno</th>
+            <th>Calificación</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-resultados">
+          <!-- Se llena dinámicamente -->
+        </tbody>
+      </table>
+      <button onclick="descargarResultados()" class="boton">Descargar Resultados</button>
+      <button onclick="volverAlInicio()" class="boton regresar">Volver al Inicio</button>
+    </div>
+  </div>
+
+  <script>
+    // Datos de las materias, unidades y tareas con sus rúbricas
+    const datos = {
+      'Fundamentos de programación': {
+        'Unidad 1': {
+          'Tarea 1': {
+            descripcion: 'Escribir un programa básico en pseudocódigo',
+            rubrica: [
+              'Uso correcto de estructuras básicas',
+              'Claridad en la lógica',
+              'Indentación apropiada',
+              'Cumple con los requerimientos',
+              'Comentarios adecuados'
+            ]
+          },
+          'Tarea 2': {
+            descripcion: 'Implementar un algoritmo de suma',
+            rubrica: [
+              'Entrada y salida correctas',
+              'Cálculo preciso',
+              'Código limpio',
+              'Pruebas realizadas'
+            ]
+          }
+        }
+      },
+      'Programación 2': {
+        'Unidad 1': {
+          'Tarea 1': {
+            descripcion: 'Programa en Java que implemente herencia',
+            rubrica: [
+              'Clases bien estructuradas',
+              'Uso correcto de herencia',
+              'Constructores funcionales',
+              'Métodos sobreescritos correctamente',
+              'Código documentado'
+            ]
+          }
+        }
+      }
+    };
+
+    // Variables de estado
+    let materiaActual = '';
+    let unidadActual = '';
+    let tareaActual = '';
+    let alumnos = [];
+    let alumnoActual = 0;
+    let calificaciones = [];
+
+    // Funciones de navegación
+    function mostrarMaterias() {
+      document.getElementById('pagina-principal').classList.remove('oculto');
+      document.getElementById('pagina-cargar-alumnos').classList.add('oculto');
+      document.getElementById('pagina-evaluacion').classList.add('oculto');
+      document.getElementById('pagina-resultados').classList.add('oculto');
+      document.getElementById('materias').classList.remove('oculto');
+      document.getElementById('unidades').classList.add('oculto');
+      document.getElementById('tareas').classList.add('oculto');
+    }
+
+    function mostrarUnidades(materia) {
+      materiaActual = materia;
+      const lista = document.getElementById('lista-unidades');
+      lista.innerHTML = '';
+
+      Object.keys(datos[materia]).forEach(unidad => {
+        const btn = document.createElement('button');
+        btn.textContent = unidad;
+        btn.className = 'boton secundario';
+        btn.onclick = () => {
+          unidadActual = unidad;
+          mostrarTareas(materia, unidad);
+        };
+        const li = document.createElement('li');
+        li.appendChild(btn);
+        lista.appendChild(li);
+      });
+
+      document.getElementById('titulo-unidades').textContent = `Unidades de ${materia}`;
+      document.getElementById('materias').classList.add('oculto');
+      document.getElementById('unidades').classList.remove('oculto');
+    }
+
+    function mostrarTareas(materia, unidad) {
+      const lista = document.getElementById('lista-tareas');
+      lista.innerHTML = '';
+
+      Object.keys(datos[materia][unidad]).forEach(tarea => {
+        const btn = document.createElement('button');
+        btn.textContent = tarea;
+        btn.className = 'boton secundario';
+        btn.onclick = () => {
+          tareaActual = tarea;
+          prepararEvaluacion(materia, unidad, tarea);
+        };
+        const li = document.createElement('li');
+        li.appendChild(btn);
+        lista.appendChild(li);
+      });
+
+      document.getElementById('titulo-tareas').textContent = `Tareas de ${unidad}`;
+      document.getElementById('unidades').classList.add('oculto');
+      document.getElementById('tareas').classList.remove('oculto');
+    }
+
+    function prepararEvaluacion(materia, unidad, tarea) {
+      document.getElementById('pagina-principal').classList.add('oculto');
+      document.getElementById('pagina-cargar-alumnos').classList.remove('oculto');
+      document.getElementById('titulo-tarea-actual').textContent = `${tarea} - ${unidad} (${materia})`;
+    }
+
+    // Funciones de evaluación
+    function cargarAlumnos() {
+      const archivoInput = document.getElementById('archivo-alumnos');
+      const archivo = archivoInput.files[0];
+      
+      if (!archivo) {
+        alert('Por favor selecciona un archivo TXT con la lista de alumnos');
+        return;
+      }
+      
+      const lector = new FileReader();
+      
+      lector.onload = function(e) {
+        const contenido = e.target.result;
+        alumnos = contenido.split('\n')
+          .map(nombre => nombre.trim())
+          .filter(nombre => nombre !== '');
+        
+        if (alumnos.length === 0) {
+          alert('El archivo no contiene nombres válidos');
+          return;
+        }
+        
+        alumnoActual = 0;
+        calificaciones = [];
+        mostrarAlumnoParaEvaluar();
+      };
+      
+      lector.readAsText(archivo);
+    }
+
+    function mostrarAlumnoParaEvaluar() {
+      if (alumnoActual >= alumnos.length) {
+        mostrarResultadosFinales();
+        return;
+      }
+
+      document.getElementById('pagina-cargar-alumnos').classList.add('oculto');
+      document.getElementById('pagina-evaluacion').classList.remove('oculto');
+      
+      const tareaData = datos[materiaActual][unidadActual][tareaActual];
+      document.getElementById('nombre-alumno').textContent = alumnos[alumnoActual];
+      document.getElementById('detalle-tarea').textContent = tareaData.descripcion;
+      
+      const tablaRubrica = document.getElementById('criterios-rubrica');
+      tablaRubrica.innerHTML = '';
+      
+      tareaData.rubrica.forEach((criterio, index) => {
+        const fila = document.createElement('tr');
+        
+        const celdaCriterio = document.createElement('td');
+        celdaCriterio.textContent = criterio;
+        fila.appendChild(celdaCriterio);
+        
+        const celdaCumple = document.createElement('td');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.dataset.indice = index;
+        checkbox.onchange = actualizarPorcentaje;
+        celdaCumple.appendChild(checkbox);
+        fila.appendChild(celdaCumple);
+        
+        tablaRubrica.appendChild(fila);
+      });
+
+      document.getElementById('porcentaje-calificacion').textContent = '0%';
+    }
+
+    function actualizarPorcentaje() {
+      const checkboxes = document.querySelectorAll('#criterios-rubrica input[type="checkbox"]');
+      const checked = Array.from(checkboxes).filter(cb => cb.checked).length;
+      const total = checkboxes.length;
+      const porcentaje = Math.round((checked / total) * 100);
+      
+      document.getElementById('porcentaje-calificacion').textContent = `${porcentaje}%`;
+    }
+
+    function calificarAlumno() {
+      const checkboxes = document.querySelectorAll('#criterios-rubrica input[type="checkbox"]');
+      const checked = Array.from(checkboxes).filter(cb => cb.checked).length;
+      const total = checkboxes.length;
+      const porcentaje = Math.round((checked / total) * 100);
+      
+      calificaciones.push({
+        nombre: alumnos[alumnoActual],
+        calificacion: porcentaje
+      });
+      
+      alumnoActual++;
+      mostrarAlumnoParaEvaluar();
+    }
+
+    function mostrarResultadosFinales() {
+      document.getElementById('pagina-evaluacion').classList.add('oculto');
+      document.getElementById('pagina-resultados').classList.remove('oculto');
+      
+      document.getElementById('resumen-tarea').textContent = 
+        `${tareaActual} - ${unidadActual} (${materiaActual})`;
+      
+      const tablaResultados = document.getElementById('tabla-resultados');
+      tablaResultados.innerHTML = '';
+      
+      calificaciones.forEach(alumno => {
+        const fila = document.createElement('tr');
+        
+        const celdaNombre = document.createElement('td');
+        celdaNombre.textContent = alumno.nombre;
+        fila.appendChild(celdaNombre);
+        
+        const celdaCalificacion = document.createElement('td');
+        celdaCalificacion.textContent = `${alumno.calificacion}%`;
+        fila.appendChild(celdaCalificacion);
+        
+        tablaResultados.appendChild(fila);
+      });
+    }
+
+    function descargarResultados() {
+      let contenido = `RESULTADOS DE EVALUACIÓN\n\n`;
+      contenido += `Materia: ${materiaActual}\n`;
+      contenido += `Unidad: ${unidadActual}\n`;
+      contenido += `Tarea: ${tareaActual}\n\n`;
+      contenido += 'CALIFICACIONES:\n\n';
+      
+      calificaciones.forEach(alumno => {
+        contenido += `${alumno.nombre}: ${alumno.calificacion}%\n`;
+      });
+      
+      const blob = new Blob([contenido], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Calificaciones_${materiaActual}_${tareaActual}.txt`;
+      a.click();
+    }
+
+    function volverAlInicio() {
+      mostrarMaterias();
+    }
+  </script>
+</body>
+</html>

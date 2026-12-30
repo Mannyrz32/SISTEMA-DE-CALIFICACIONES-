@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Calificaciones</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1>Sistema de Calificaciones</h1>
+        <a href="dashboard.html" class="boton">Comenzar</a>
+    </div>
+    <script>
+        document.querySelectorAll('a, form').forEach(el => {
+            el.addEventListener('click', function (e) {
+                // Si es un formulario, no lo enviamos todavía
+                if (el.tagName === 'FORM') {
+                    e.preventDefault();
+                    document.body.classList.add('fade-out');
+                    setTimeout(() => el.submit(), 500);
+                }
+
+                // Si es un link
+                if (el.tagName === 'A' && el.href) {
+                    e.preventDefault();
+                    document.body.classList.add('fade-out');
+                    setTimeout(() => {
+                        window.location = el.href;
+                    }, 500);
+                }
+            });
+        });
+    </script>
+
+</body>
+
+</html>
