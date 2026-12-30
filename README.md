@@ -26,3 +26,33 @@ Sistema-Experto-de-Calificaciones/
 ├── dashboard.html    # Panel principal (navegación, carga .txt, rúbrica y resultados)
 ├── estilos.css       # Hoja de estilos moderna para la pantalla de inicio
 └── dash.css          # Hoja de estilos clásica alternativa del panel
+```
+
+# Grading System — Rubric-Based Evaluation Dashboard
+
+Lightweight web application built with **HTML, CSS, and JavaScript** that allows instructors to evaluate students quickly and efficiently across subjects, units, and assignments using predefined rubrics, automatic percentage calculation, and text file result exports.
+
+---
+
+## Key Features
+
+- **Modern Welcome Screen:** Welcome interface (`index_2.html` / `estilos.css`) featuring a dark theme, *glassmorphism* effect, **Poppins** typography, and an animated (`fade-out`) transition to the main dashboard.
+- **Dynamic Multi-Level Navigation (`dashboard.html`):** Progressive selection of **Subject → Unit → Assignment**, with back buttons at each step.
+- **Included Subjects & Rubrics:**
+  - *Programming Fundamentals* (*Fundamentos de programación*) — Unit 1: Assignment 1 (pseudocode) and Assignment 2 (addition algorithm).
+  - *Programming 2* (*Programación 2*) — Unit 1: Assignment 1 (Java inheritance).
+- **Student Roster Upload (`.txt`):** Direct in-browser file reading via `FileReader` to evaluate students one by one from a plain text list.
+- **Real-Time Score Calculation:** Criteria table with checkboxes that instantly update the grade percentage before moving on to the next student.
+- **Summary & Export:** Final table listing all evaluated students with an option to **download the results** as a `.txt` file (`Calificaciones_<Materia>_<Tarea>.txt`).
+- **Updated Visual Design:** Dark-themed dashboard with emerald green/turquoise accents (`#00f5a0` / `#00d9f5`), **Space Grotesk** and **Plus Jakarta Sans** fonts, grid cards, and styled tables.
+
+---
+
+## Project Structure
+
+```text
+Sistema-Experto-de-Calificaciones/
+├── index_2.html      # Welcome screen with animated transition
+├── dashboard.html    # Main dashboard (navigation, .txt upload, rubric, and results)
+├── estilos.css       # Modern stylesheet for the welcome screen
+└── dash.css          # Alternative classic stylesheet for the dashboard
