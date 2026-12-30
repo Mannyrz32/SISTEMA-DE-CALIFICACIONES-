@@ -1,40 +1,131 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistema de Calificaciones</title>
     <link rel="stylesheet" href="estilos.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0b1120 100%);
+            color: #f8fafc;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        body.fade-out {
+            opacity: 0;
+            transform: scale(0.98);
+        }
+
+        .container {
+            background: rgba(30, 41, 59, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 22px;
+            padding: 55px 45px;
+            max-width: 520px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+            animation: aparecer 0.8s ease-out;
+        }
+
+        @keyframes aparecer {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 14px;
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitulo {
+            font-size: 0.98rem;
+            color: #94a3b8;
+            margin-bottom: 35px;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 14px 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #0f172a;
+            background: linear-gradient(90deg, #38bdf8, #6366f1);
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 10px 25px -5px rgba(56, 189, 248, 0.45);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+        }
+
+        .boton:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 30px -5px rgba(99, 102, 241, 0.55);
+            filter: brightness(1.08);
+        }
+
+        .boton:active {
+            transform: translateY(0);
+        }
+    </style>
 </head>
 
 <body>
     <div class="container">
         <h1>Sistema de Calificaciones</h1>
+        <p class="subtitulo">Gestiona alumnos, materias y promedios de forma rápida y organizada.</p>
         <a href="dashboard.html" class="boton">Comenzar</a>
     </div>
+
     <script>
         document.querySelectorAll('a, form').forEach(el => {
-            el.addEventListener('click', function (e) {
-                // Si es un formulario, no lo enviamos todavía
-                if (el.tagName === 'FORM') {
+            if (el.tagName === 'FORM') {
+                el.addEventListener('submit', function (e) {
                     e.preventDefault();
                     document.body.classList.add('fade-out');
                     setTimeout(() => el.submit(), 500);
-                }
+                });
+            }
 
-                // Si es un link
-                if (el.tagName === 'A' && el.href) {
+            if (el.tagName === 'A' && el.href) {
+                el.addEventListener('click', function (e) {
                     e.preventDefault();
                     document.body.classList.add('fade-out');
                     setTimeout(() => {
                         window.location = el.href;
                     }, 500);
-                }
-            });
+                });
+            }
         });
     </script>
-
 </body>
 
 </html>

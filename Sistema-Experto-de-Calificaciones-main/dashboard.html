@@ -4,11 +4,329 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Sistema de Calificación</title>
-  <link rel="stylesheet" href="dash.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --card-bg: rgba(15, 23, 42, 0.78);
+      --card-border: rgba(148, 163, 184, 0.16);
+      --accent-1: #00f5a0;
+      --accent-2: #00d9f5;
+      --accent-grad: linear-gradient(135deg, #00f5a0 0%, #00d9f5 100%);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(0, 245, 160, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(0, 217, 245, 0.14), transparent 42%);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 28px 18px;
+    }
+
+    .dashboard-container {
+      width: 100%;
+      max-width: 780px;
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 42px 38px;
+      box-shadow: 0 30px 60px -18px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      animation: entrar 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes entrar {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .badge-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 245, 160, 0.1);
+      border: 1px solid rgba(0, 245, 160, 0.25);
+      color: var(--accent-1);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-1);
+      box-shadow: 0 0 10px var(--accent-1);
+    }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      background: var(--accent-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 14px;
+    }
+
+    h3 {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      margin-bottom: 28px;
+    }
+
+    .seccion {
+      margin-top: 26px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .oculto {
+      display: none !important;
+    }
+
+    ul {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    li {
+      display: flex;
+    }
+
+    .boton {
+      width: 100%;
+      max-width: fit-content;
+      padding: 13px 28px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #062118;
+      background: var(--accent-grad);
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px -8px rgba(0, 245, 160, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    ul .boton {
+      max-width: 100%;
+      text-align: left;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: rgba(30, 41, 59, 0.65);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: none;
+    }
+
+    ul .boton:hover {
+      border-color: var(--accent-2);
+      background: rgba(0, 217, 245, 0.12);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -10px rgba(0, 217, 245, 0.35);
+    }
+
+    .boton:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -8px rgba(0, 217, 245, 0.55);
+      filter: brightness(1.05);
+    }
+
+    .boton.secundario {
+      background: rgba(30, 41, 59, 0.65);
+      color: #e2e8f0;
+      border: 1px solid rgba(0, 217, 245, 0.35);
+      box-shadow: none;
+    }
+
+    .boton.secundario:hover {
+      background: var(--accent-grad);
+      color: #062118;
+      border-color: transparent;
+    }
+
+    .boton.regresar {
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--text-muted);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: none;
+      padding: 9px 18px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .boton.regresar:hover {
+      color: #f8fafc;
+      border-color: var(--accent-2);
+      background: rgba(0, 217, 245, 0.1);
+    }
+
+    .input-archivo {
+      display: block;
+      width: 100%;
+      padding: 20px;
+      margin-bottom: 20px;
+      background: rgba(7, 11, 20, 0.6);
+      border: 1.5px dashed rgba(0, 217, 245, 0.45);
+      border-radius: 16px;
+      color: #cbd5e1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .input-archivo:hover {
+      border-color: var(--accent-1);
+      background: rgba(0, 245, 160, 0.05);
+    }
+
+    .rubrica-container {
+      margin-top: 12px;
+    }
+
+    table.rubrica,
+    table.resultados {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 8px;
+      margin: 14px 0 22px;
+    }
+
+    table th {
+      text-align: left;
+      padding: 8px 16px;
+      color: var(--accent-2);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    table td {
+      padding: 15px 16px;
+      background: rgba(7, 11, 20, 0.55);
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      color: #e2e8f0;
+    }
+
+    table td:first-child {
+      border-left: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 12px 0 0 12px;
+    }
+
+    table td:last-child {
+      border-right: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 0 12px 12px 0;
+      text-align: center;
+      width: 120px;
+      font-weight: 700;
+      color: var(--accent-1);
+    }
+
+    table th:last-child {
+      text-align: center;
+    }
+
+    input[type="checkbox"] {
+      width: 21px;
+      height: 21px;
+      accent-color: #00f5a0;
+      cursor: pointer;
+    }
+
+    .resultado-evaluacion {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 245, 160, 0.08);
+      border: 1px solid rgba(0, 245, 160, 0.28);
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 22px;
+    }
+
+    .resultado-evaluacion h3 {
+      margin: 0;
+      color: #f8fafc;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    #porcentaje-calificacion {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent-1);
+      margin-left: 10px;
+    }
+
+    .acciones-fila {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .acciones-fila .boton.regresar {
+      margin-bottom: 0;
+    }
+  </style>
 </head>
 <body>
   <!-- Página principal -->
   <div id="pagina-principal" class="dashboard-container">
+    <div class="badge-top"><span class="badge-dot"></span> Panel de Evaluación</div>
     <h1>INICIO</h1>
     <p>Selecciona la materia, unidad y tarea a evaluar</p>
     <button onclick="mostrarMaterias()" class="boton">Materias</button>
@@ -36,16 +354,21 @@
 
   <!-- Página para cargar alumnos -->
   <div id="pagina-cargar-alumnos" class="dashboard-container oculto">
+    <div class="badge-top"><span class="badge-dot"></span> Carga de Lista</div>
     <h1 id="titulo-tarea-actual"></h1>
     <div class="seccion">
-      <h3>Cargar lista de alumnos</h3>
+      <h3>Cargar lista de alumnos (.txt)</h3>
       <input type="file" id="archivo-alumnos" accept=".txt" class="input-archivo">
-      <button onclick="cargarAlumnos()" class="boton">Comenzar Evaluación</button>
+      <div class="acciones-fila">
+        <button onclick="cargarAlumnos()" class="boton">Comenzar Evaluación</button>
+        <button onclick="volverAlInicio()" class="boton regresar">← Volver al Inicio</button>
+      </div>
     </div>
   </div>
 
   <!-- Página de evaluación -->
   <div id="pagina-evaluacion" class="dashboard-container oculto">
+    <div class="badge-top"><span class="badge-dot"></span> Evaluando Alumno</div>
     <h2 id="nombre-alumno"></h2>
     <h3 id="detalle-tarea"></h3>
     
@@ -72,6 +395,7 @@
 
   <!-- Página de resultados finales -->
   <div id="pagina-resultados" class="dashboard-container oculto">
+    <div class="badge-top"><span class="badge-dot"></span> Resumen Final</div>
     <h1>Resultados Finales</h1>
     <div class="seccion">
       <h3 id="resumen-tarea"></h3>
@@ -86,8 +410,10 @@
           <!-- Se llena dinámicamente -->
         </tbody>
       </table>
-      <button onclick="descargarResultados()" class="boton">Descargar Resultados</button>
-      <button onclick="volverAlInicio()" class="boton regresar">Volver al Inicio</button>
+      <div class="acciones-fila">
+        <button onclick="descargarResultados()" class="boton">Descargar Resultados</button>
+        <button onclick="volverAlInicio()" class="boton regresar">Volver al Inicio</button>
+      </div>
     </div>
   </div>
 
